@@ -114,7 +114,11 @@ public sealed class PickerSortService : AccessibilityService
                 }
                 else
                 {
-                    Finish("Files detected, but the More options control was not recognized. No action taken.");
+                    // The toolbar may not be drawn yet, so look again for a few seconds before giving up.
+                    if (++_polls < 12)
+                        Schedule();
+                    else
+                        Finish("Files detected, but the More options control was not recognized. No action taken.");
                     return;
                 }
                 _polls = 0;
