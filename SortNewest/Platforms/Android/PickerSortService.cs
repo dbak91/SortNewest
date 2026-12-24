@@ -94,6 +94,12 @@ public sealed class PickerSortService : AccessibilityService
                 if (_sessionCompleted)
                     return;
 
+                if (IsSaveMode(root))
+                {
+                    Finish("Save screen detected; sorting skipped.");
+                    return;
+                }
+
                 _sortOption = PickerSortOptions.From(PickerSettings.SortOrder);
                 _labels = PickerSortLabels.Load(this, root.PackageName!.ToString()!, _sortOption);
 
@@ -185,6 +191,12 @@ public sealed class PickerSortService : AccessibilityService
             Finish("Android denied access to the picker. Check the accessibility service permission.");
         }
     }
+
+    // Only the save screen (ACTION_CREATE_DOCUMENT) has an editable file name with this ID.
+    // The Save button's android:id/button1 is also used by the folder picker, so it is not a safe signal.
+    private static bool IsSaveMode(AccessibilityNodeInfo root) => Visit(root, node =>
+        node.ViewIdResourceName == "android:id/title" &&
+        node.ClassName?.ToString() == "android.widget.EditText");
 
     private bool ClickSortMenu(AccessibilityNodeInfo root) => Visit(root, node =>
         node.ViewIdResourceName is "android:id/title" or "com.google.android.documentsui:id/title" or "com.android.documentsui:id/title" &&
