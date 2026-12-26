@@ -28,7 +28,7 @@ Sorting is skipped when the picker is opened to save a file.
 <img width="864" height="1920" alt="Screenshot_20261106-172818" src="https://github.com/user-attachments/assets/393d3048-94fe-4a4a-8666-0b591f0fb507" />
 
 ## Credits
-- [@ysosrsss](https://github.com/ysosrsss) for fixing the APK version mismatch (Obtainium update loop), skipping auto-sort in save mode (`ACTION_CREATE_DOCUMENT`), and adding folder picker (`ACTION_OPEN_DOCUMENT_TREE`) sorting support.
+- [@ysosrsss](https://github.com/ysosrsss) for fixing the APK version mismatch (Obtainium update loop), skipping auto-sort in save mode (`ACTION_CREATE_DOCUMENT`), adding folder picker (`ACTION_OPEN_DOCUMENT_TREE`) sorting support, and keeping dialogs dark to match the app theme.
 
 ## License
 Licensed under the [MIT License](LICENSE).
