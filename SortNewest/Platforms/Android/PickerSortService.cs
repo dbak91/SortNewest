@@ -66,7 +66,7 @@ public sealed class PickerSortService : AccessibilityService
             return;
 
         _scheduled = true;
-        _handler.PostDelayed(Tick, 300);
+        _handler.PostDelayed(Tick, 150);
     }
 
     private void Tick()
@@ -121,7 +121,7 @@ public sealed class PickerSortService : AccessibilityService
                 else
                 {
                     // The toolbar may not be drawn yet, so look again for a few seconds before giving up.
-                    if (++_polls < 12)
+                    if (++_polls < 24)
                         Schedule();
                     else
                         Finish("Files detected, but the More options control was not recognized. No action taken.");
@@ -172,14 +172,14 @@ public sealed class PickerSortService : AccessibilityService
                     return;
                 }
 
-                if (_polls >= 3)
+                if (_polls >= 6)
                 {
                     Finish($"{_sortOption.DisplayName} selected. Close the sort dialog manually if it remains open.");
                     return;
                 }
             }
 
-            if (++_polls >= 12)
+            if (++_polls >= 24)
             {
                 Finish("Stopped: expected sort controls were not found. Check the labels and close any open menu manually.");
                 return;
