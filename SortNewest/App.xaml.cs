@@ -7,6 +7,8 @@ public partial class App : Application
     public App(MainPage mainPage)
     {
         InitializeComponent();
+        // The pages are always dark, so dialogs must not follow a light system theme.
+        UserAppTheme = AppTheme.Dark;
         _mainPage = mainPage;
     }
 
