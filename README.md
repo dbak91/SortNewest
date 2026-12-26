@@ -3,6 +3,8 @@ An accessibility watcher that automatically selects a configured **Sort by...** 
 
 Confirmed picker options are file name A–Z/Z–A, type A–Z/Z–A, size smallest/largest first, and modified oldest/newest first.
 
+Sorting is skipped when the picker is opened to save a file.
+
 ## Notes 
 - Only tested in English but attempts to use general android translations for automation. (the in app text remains English)
 - Only tested on Pixel 7 emulated and Pixel 8a physical.
