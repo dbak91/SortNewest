@@ -108,7 +108,7 @@ public sealed class PickerSortService : AccessibilityService
                 {
                     _stage = Stage.SortChoices;
                 }
-                else if (ClickSortMenu(root))
+                else if (ClickSortIcon(root) || ClickSortMenu(root))
                 {
                     _stage = Stage.SortChoices;
                     SetStatus($"Opened Sort by...; waiting for {_sortOption.DisplayName}.");
@@ -120,7 +120,11 @@ public sealed class PickerSortService : AccessibilityService
                 }
                 else
                 {
-                    Finish("Files detected, but the More options control was not recognized. No action taken.");
+                    // The toolbar may not be drawn yet, so look again for a few seconds before giving up.
+                    if (++_polls < 12)
+                        Schedule();
+                    else
+                        Finish("Files detected, but the More options control was not recognized. No action taken.");
                     return;
                 }
                 _polls = 0;
@@ -202,6 +206,11 @@ public sealed class PickerSortService : AccessibilityService
         node.ViewIdResourceName is "android:id/title" or "com.google.android.documentsui:id/title" or "com.android.documentsui:id/title" &&
         Exact(node.Text?.ToString(), _labels.SortMenu) &&
         IsInMenu(node) && Click(node));
+
+    // The folder picker (ACTION_OPEN_DOCUMENT_TREE) shows sorting as a toolbar icon, not in the options menu.
+    private static bool ClickSortIcon(AccessibilityNodeInfo root) => Visit(root, node =>
+        node.ViewIdResourceName is "com.google.android.documentsui:id/option_menu_sort" or "com.android.documentsui:id/option_menu_sort" &&
+        Click(node));
 
     private static bool IsInMenu(AccessibilityNodeInfo node, int depth = 0)
     {
