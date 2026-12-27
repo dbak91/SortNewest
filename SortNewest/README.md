@@ -1,6 +1,6 @@
 # SortNewest
 
-An Android-only .NET 10 MAUI app using Android 36 build properties, MAUI 10.0.20, and a dark settings-page design. Open SortNewest.slnx at the repository root. The project is SortNewest/SortNewest.csproj with package com.companyname.SortNewest. Repository: https://github.com/dbak91/SortNewest.
+An Android-only .NET 10 MAUI app using Android 36 build properties, MAUI 10.0.20, and a dark settings-page design. Open SortNewest.slnx at the repository root. The project is SortNewest/SortNewest.csproj with package `uk.co.dbak91.sortnewest`. Website: https://dbak91.co.uk/projects/sortnewest.html — Repository: https://github.com/dbak91/SortNewest.
 
 ## Build and install
 
@@ -14,7 +14,7 @@ Uses a folder-publish workflow with local release-signing files. In Visual Studi
 
 From the directory containing SortNewest.csproj, run `dotnet publish SortNewest.csproj -c Release -p:PublishProfile=FolderProfile`.
 
-The installable APK is `bin/Release/net10.0-android36.0/publish/android-arm64/com.companyname.SortNewest-Signed.apk`. This ARM64 build is intended for physical ARM64 devices such as the Pixel 8a, not the x64 emulator.
+The installable APK is `artifacts/android-arm64/SortNewest-Signed.apk` (package `uk.co.dbak91.sortnewest`, built via `scripts/Publish-Sideload.ps1`). This ARM64 build is intended for physical ARM64 devices such as the Pixel 8a, not the x64 emulator.
 
 Release signing imports the local `release-signing/SortNewest.signing.props`. The `release-signing/` directory contains the keystore and password files, is excluded from Git, and must never be shared publicly or committed. Back up the entire directory securely; future app updates require the same signing key. Publishing with FolderProfile fails if signing is missing rather than using a debug key, and verifies the APK signature before publishing.
 

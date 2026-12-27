@@ -79,8 +79,8 @@ public partial class MainPage : ContentPage
         var context = global::Android.App.Application.Context;
         string enabled = Settings.Secure.GetString(context.ContentResolver, Settings.Secure.EnabledAccessibilityServices) ?? string.Empty;
         bool authorized = enabled.Split(':').Any(component =>
-            component.Equals("com.companyname.SortNewest/com.companyname.SortNewest.PickerSortService", StringComparison.OrdinalIgnoreCase) ||
-            component.Equals("com.companyname.SortNewest/.PickerSortService", StringComparison.OrdinalIgnoreCase));
+            component.Equals("uk.co.dbak91.sortnewest/uk.co.dbak91.sortnewest.PickerSortService", StringComparison.OrdinalIgnoreCase) ||
+            component.Equals("uk.co.dbak91.sortnewest/.PickerSortService", StringComparison.OrdinalIgnoreCase));
         AccessibilityStatusLabel.Text = PickerSortService.Connected ? "Accessibility service connected" :
             authorized ? "Accessibility enabled; waiting for Android to connect the service" : "Accessibility service not enabled";
         LastActionLabel.Text = PickerSettings.LastStatus;

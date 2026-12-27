@@ -6,6 +6,9 @@
 !/.gitignore
 !/SortNewest.slnx
 !/SortNewest/
+!/scripts/
+
+artifacts/
 
 .vs/
 [Bb]in/

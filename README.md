@@ -1,6 +1,12 @@
 ## SortNewest
 An accessibility watcher that automatically selects a configured **Sort by...** option in the stock Android file picker. **Modified (newest first)** remains the default.
 
+- **Website:** [dbak91.co.uk/projects/sortnewest.html](https://dbak91.co.uk/projects/sortnewest.html)
+- **Android Package ID:** `uk.co.dbak91.sortnewest`
+- **Releases:** [GitHub Releases](https://github.com/dbak91/SortNewest/releases/latest) (signed under `dbak91.co.uk`, with SHA-256 checksums)
+
+> **Upgrading from v2.2 or earlier:** From v2.3 onward, SortNewest uses the `uk.co.dbak91.sortnewest` package ID and a dedicated `dbak91.co.uk` release signing key. Please uninstall the previous `com.companyname.SortNewest` build before installing v2.3+.
+
 Confirmed picker options are file name A–Z/Z–A, type A–Z/Z–A, size smallest/largest first, and modified oldest/newest first.
 
 Sorting is skipped when the picker is opened to save a file.

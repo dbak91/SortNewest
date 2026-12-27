@@ -6,7 +6,7 @@ using Android.Views.Accessibility;
 
 namespace SortNewest;
 
-[Service(Name = "com.companyname.SortNewest.PickerSortService", Label = "@string/picker_service_name",
+[Service(Name = "uk.co.dbak91.sortnewest.PickerSortService", Label = "@string/picker_service_name",
     Permission = "android.permission.BIND_ACCESSIBILITY_SERVICE", Exported = true)]
 [IntentFilter(new[] { "android.accessibilityservice.AccessibilityService" })]
 [MetaData("android.accessibilityservice", Resource = "@xml/picker_accessibility_service")]
