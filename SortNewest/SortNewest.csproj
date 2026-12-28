@@ -9,8 +9,8 @@
 	<Nullable>enable</Nullable>
 	<ApplicationTitle>SortNewest</ApplicationTitle>
 	<ApplicationId>uk.co.dbak91.sortnewest</ApplicationId>
-	<ApplicationDisplayVersion>2.4</ApplicationDisplayVersion>
-	<ApplicationVersion>7</ApplicationVersion>
+	<ApplicationDisplayVersion>2.5</ApplicationDisplayVersion>
+	<ApplicationVersion>8</ApplicationVersion>
 	<SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
 	<AndroidPackageFormats>apk</AndroidPackageFormats>
   </PropertyGroup>
