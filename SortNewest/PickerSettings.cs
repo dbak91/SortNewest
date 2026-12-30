@@ -3,6 +3,7 @@ namespace SortNewest;
 internal static class PickerSettings
 {
     private const string SortOrderKey = "sort_order";
+    private const string SpeedKey = "tap_speed";
 
     public static bool Enabled
     {
@@ -27,5 +28,14 @@ internal static class PickerSettings
                 : PickerSortOptions.Default.Order;
         }
         set => Preferences.Default.Set(SortOrderKey, value.ToString());
+    }
+
+    public static PickerSpeed Speed
+    {
+        get => Enum.TryParse(Preferences.Default.Get(SpeedKey, nameof(PickerSpeed.Fast)), out PickerSpeed speed) &&
+               Enum.IsDefined(speed)
+            ? speed
+            : PickerSpeed.Fast;
+        set => Preferences.Default.Set(SpeedKey, value.ToString());
     }
 }
