@@ -15,6 +15,8 @@ public partial class MainPage : ContentPage
         _refreshing = true;
         SortOrderPicker.ItemsSource = PickerSortOptions.All.Select(option => option.DisplayName).ToArray();
         SortOrderPicker.SelectedIndex = PickerSortOptions.IndexOf(PickerSettings.SortOrder);
+        SpeedPicker.ItemsSource = PickerSpeedOptions.All.Select(option => option.DisplayName).ToArray();
+        SpeedPicker.SelectedIndex = PickerSpeedOptions.All.ToList().FindIndex(option => option.Speed == PickerSettings.Speed);
         MonitoringSwitch.IsToggled = PickerSettings.Enabled;
         _refreshing = false;
     }
@@ -50,6 +52,14 @@ public partial class MainPage : ContentPage
         PickerSettings.SortOrder = selected.Order;
         PickerSettings.LastStatus = $"Sort order set to {selected.DisplayName}. It will apply when a new picker opens.";
         RefreshStatus();
+    }
+
+    private void OnSpeedChanged(object? sender, EventArgs e)
+    {
+        if (_refreshing || SpeedPicker.SelectedIndex < 0)
+            return;
+
+        PickerSettings.Speed = PickerSpeedOptions.All[SpeedPicker.SelectedIndex].Speed;
     }
 
     private async void OnMonitoringToggled(object? sender, ToggledEventArgs e)

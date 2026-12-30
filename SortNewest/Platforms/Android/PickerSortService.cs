@@ -14,11 +14,19 @@ public sealed class PickerSortService : AccessibilityService
 {
     private enum Stage { Idle, Overflow, SortChoices, Confirm }
 
+    // Limits are times rather than attempts, so extra events cannot use them up.
+    private const long ConfirmTimeoutMs = 900;
+    private const int MaxRetries = 2;
+
     private readonly Handler _handler = new(Looper.MainLooper!);
     private Stage _stage;
     private bool _scheduled;
     private bool _sessionCompleted;
-    private int _polls;
+    private int _retries;
+    private long _sessionStarted;
+    private long _stageStarted;
+    private bool _labelsLoaded;
+    private PickerSpeedOption _speed = PickerSpeedOptions.From(PickerSettings.Speed);
     private PickerSortOption _sortOption = PickerSortOptions.Default;
     private PickerSortLabels _labels = PickerSortLabels.English(PickerSortOptions.Default);
 
@@ -66,7 +74,7 @@ public sealed class PickerSortService : AccessibilityService
             return;
 
         _scheduled = true;
-        _handler.PostDelayed(Tick, 150);
+        _handler.PostDelayed(Tick, _speed.DelayMs);
     }
 
     private void Tick()
@@ -94,6 +102,13 @@ public sealed class PickerSortService : AccessibilityService
                 if (_sessionCompleted)
                     return;
 
+                if (_sessionStarted == 0)
+                {
+                    _sessionStarted = SystemClock.UptimeMillis();
+                    _speed = PickerSpeedOptions.From(PickerSettings.Speed);
+                    SetStage(Stage.Idle);
+                }
+
                 if (IsSaveMode(root))
                 {
                     Finish("Save screen detected; sorting skipped.");
@@ -101,40 +116,42 @@ public sealed class PickerSortService : AccessibilityService
                 }
 
                 _sortOption = PickerSortOptions.From(PickerSettings.SortOrder);
-                _labels = PickerSortLabels.Load(this, root.PackageName!.ToString()!, _sortOption);
+                if (!_labelsLoaded)
+                {
+                    _labels = PickerSortLabels.Load(this, root.PackageName!.ToString()!, _sortOption);
+                    _labelsLoaded = true;
+                }
 
                 // Never select items by matching arbitrary file names in the directory list.
                 if (HasChoiceDialog(root))
                 {
-                    _stage = Stage.SortChoices;
+                    SetStage(Stage.SortChoices);
                 }
                 else if (ClickSortIcon(root) || ClickSortMenu(root))
                 {
-                    _stage = Stage.SortChoices;
+                    SetStage(Stage.SortChoices);
                     SetStatus($"Opened Sort by...; waiting for {_sortOption.DisplayName}.");
                 }
                 else if (Visit(root, node => IsOverflow(node) && Click(node)))
                 {
-                    _stage = Stage.Overflow;
+                    SetStage(Stage.Overflow);
                     SetStatus("Opened Files options menu.");
                 }
                 else
                 {
                     // The toolbar may not be drawn yet, so look again for a few seconds before giving up.
-                    if (++_polls < 24)
+                    if (!TimedOut())
                         Schedule();
                     else
                         Finish("Files detected, but the More options control was not recognized. No action taken.");
                     return;
                 }
-                _polls = 0;
             }
             else if (_stage == Stage.Overflow)
             {
                 if (ClickSortMenu(root))
                 {
-                    _stage = Stage.SortChoices;
-                    _polls = 0;
+                    SetStage(Stage.SortChoices);
                     SetStatus($"Opened Sort by...; waiting for {_sortOption.DisplayName}.");
                 }
             }
@@ -151,8 +168,7 @@ public sealed class PickerSortService : AccessibilityService
                 });
                 if (found)
                 {
-                    _stage = Stage.Confirm;
-                    _polls = 0;
+                    SetStage(Stage.Confirm);
                     SetStatus(alreadySelected
                         ? $"{_sortOption.DisplayName} is already selected."
                         : $"Tapped {_sortOption.DisplayName}.");
@@ -162,27 +178,43 @@ public sealed class PickerSortService : AccessibilityService
             {
                 if (!HasChoiceDialog(root))
                 {
-                    Finish($"{_sortOption.DisplayName} selected; sort dialog closed.");
+                    Finish($"{_sortOption.DisplayName} selected; sort dialog closed. Took {Elapsed()}.");
                     return;
                 }
 
                 if (Visit(root, node => node.ViewIdResourceName == "android:id/button1" && Click(node)))
                 {
-                    Finish($"{_sortOption.DisplayName} selected and confirmed.");
+                    Finish($"{_sortOption.DisplayName} selected and confirmed. Took {Elapsed()}.");
                     return;
                 }
 
-                if (_polls >= 6)
+                // The choice can also be tapped before the dialog accepts input.
+                if (StageAge() >= _speed.ConfirmRetryMs && _retries < MaxRetries)
+                {
+                    _retries++;
+                    SetStage(Stage.SortChoices);
+                    Schedule();
+                    return;
+                }
+
+                if (StageAge() >= ConfirmTimeoutMs)
                 {
                     Finish($"{_sortOption.DisplayName} selected. Close the sort dialog manually if it remains open.");
                     return;
                 }
             }
 
-            if (++_polls >= 24)
+            if (TimedOut())
             {
                 Finish("Stopped: expected sort controls were not found. Check the labels and close any open menu manually.");
                 return;
+            }
+
+            // A click can be lost while the picker is still drawing, so start over instead of waiting.
+            if (_stage is Stage.Overflow or Stage.SortChoices && StageAge() >= _speed.RetryMs && _retries < MaxRetries)
+            {
+                _retries++;
+                SetStage(Stage.Idle);
             }
             Schedule();
         }
@@ -194,6 +226,26 @@ public sealed class PickerSortService : AccessibilityService
         {
             Finish("Android denied access to the picker. Check the accessibility service permission.");
         }
+    }
+
+    private void SetStage(Stage stage)
+    {
+        _stage = stage;
+        _stageStarted = SystemClock.UptimeMillis();
+    }
+
+    private long StageAge() => SystemClock.UptimeMillis() - _stageStarted;
+
+    private string Elapsed() => FormattableString.Invariant($"{(SystemClock.UptimeMillis() - _sessionStarted) / 1000.0:0.00} s");
+
+    private bool TimedOut() => StageAge() >= _speed.TimeoutMs;
+
+    private void ClearSession()
+    {
+        _stage = Stage.Idle;
+        _retries = 0;
+        _sessionStarted = 0;
+        _labelsLoaded = false;
     }
 
     // Only the save screen (ACTION_CREATE_DOCUMENT) has an editable file name with this ID.
@@ -277,8 +329,7 @@ public sealed class PickerSortService : AccessibilityService
     private void Finish(string message)
     {
         _sessionCompleted = true;
-        _stage = Stage.Idle;
-        _polls = 0;
+        ClearSession();
         SetStatus(message);
     }
 
@@ -288,8 +339,7 @@ public sealed class PickerSortService : AccessibilityService
     {
         _handler.RemoveCallbacksAndMessages(null);
         _scheduled = false;
-        _stage = Stage.Idle;
-        _polls = 0;
+        ClearSession();
         _sessionCompleted = false;
     }
 
